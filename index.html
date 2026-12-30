@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen de Pharmacologie Générale — ULiège (Forme A)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Barre de défilement discrète */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- En-tête fixe -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-xl">
+          💊
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            Pharmacologie Générale — ULiège
+          </h1>
+          <p class="text-xs text-slate-400">
+            Forme A • 2025–2026 • 50 QCM • Cotation <span class="text-cyan-400 font-semibold">+1 / 0</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Compteurs & Actions -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium">
+          <span class="text-slate-400">Score :</span>
+          <span id="headerScore" class="text-emerald-400 font-bold text-sm">0</span>
+          <span class="text-slate-500">/</span>
+          <span id="headerAnswered" class="text-slate-200 font-semibold">0</span>
+          <span class="text-slate-500">(50)</span>
+        </div>
+
+        <button id="btnShowSummary" class="px-3 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          📊 Voir le bilan
+        </button>
+
+        <button id="btnResetTrigger" class="px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          ↺ Réinitialiser
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="w-full h-1.5 bg-slate-800">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Colonne de gauche : Grille de navigation rapide (Desktop) / Repliable (Mobile) -->
+    <aside class="lg:col-span-4 xl:col-span-3 order-2 lg:order-1">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 lg:sticky lg:top-24 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Navigation (50 Q)</h2>
+          <span id="navProgressText" class="text-xs font-semibold text-cyan-400">0/50</span>
+        </div>
+
+        <!-- Légende -->
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-400 mb-4 pb-3 border-b border-slate-800">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/80"></span>Juste</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/80"></span>Faux</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700"></span>Non rép.</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-cyan-400 bg-slate-800"></span>Actuelle</span>
+        </div>
+
+        <!-- Grille des 50 numéros -->
+        <div id="questionGrid" class="grid grid-cols-10 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
+
+        <!-- Mini stats -->
+        <div class="mt-4 pt-3 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
+            <div id="statCorrect" class="text-emerald-400 font-bold text-base">0</div>
+            <div class="text-[10px] text-slate-400 uppercase">Justes</div>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
+            <div id="statWrong" class="text-rose-400 font-bold text-base">0</div>
+            <div class="text-[10px] text-slate-400 uppercase">Fausses</div>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
+            <div id="statRemaining" class="text-slate-300 font-bold text-base">50</div>
+            <div class="text-[10px] text-slate-400 uppercase">Restantes</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Colonne de droite : Carte de question OU Écran de bilan -->
+    <section class="lg:col-span-8 xl:col-span-9 order-1 lg:order-2">
+      <!-- Vue Question -->
+      <div id="quizView" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl fade-in">
+        <!-- En-tête de la question -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <span id="qBadge" class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold tracking-wide">
+              Question 1 / 50
+            </span>
+            <span id="qStatusBadge" class="hidden px-3 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+
+          <button id="btnHint" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+            💡 Indice
+          </button>
+        </div>
+
+        <!-- Note contextuelle éventuelle (Q21, Q47, Q48) -->
+        <div id="qNoteBox" class="hidden mb-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-200 text-xs sm:text-sm leading-relaxed"></div>
+
+        <!-- Énoncé -->
+        <h2 id="qText" class="text-lg sm:text-xl font-bold text-white leading-snug mb-5"></h2>
+
+        <!-- Boîte Indice -->
+        <div id="hintBox" class="hidden mb-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-100 text-sm leading-relaxed fade-in">
+          <span class="font-bold text-amber-300">💡 Indice : </span>
+          <span id="hintText"></span>
+        </div>
+
+        <!-- Liste des 6 propositions -->
+        <p class="text-xs text-slate-400 mb-3">
+          Sélectionnez <strong class="text-slate-200">une seule proposition</strong> (cotation +1 si exacte, 0 sinon) :
+        </p>
+        <div id="optionsContainer" class="space-y-2.5 mb-6"></div>
+
+        <!-- Boutons d'action -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+          <button id="btnPrev" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+            ← Précédente
+          </button>
+
+          <button id="btnValidate" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-bold shadow-lg shadow-cyan-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+            ✓ Valider la réponse
+          </button>
+
+          <button id="btnNext" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+            Suivante →
+          </button>
+        </div>
+
+        <!-- Bloc Correctif & Justifications -->
+        <div id="feedbackBox" class="hidden mt-6 p-5 rounded-2xl border fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div id="feedbackTitle" class="text-base sm:text-lg font-extrabold"></div>
+            <div id="feedbackAnswerTag" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-950/60 border border-slate-700"></div>
+          </div>
+
+          <div class="space-y-2.5 text-sm leading-relaxed" id="justificationsList"></div>
+        </div>
+      </div>
+
+      <!-- Vue Bilan Global -->
+      <div id="summaryView" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">📊 Bilan de l'Examen</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Pharmacologie générale — ULiège (Forme A, 2025–2026)</p>
+          </div>
+          <button id="btnBackToQuiz" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition cursor-pointer">
+            ← Retour aux questions
+          </button>
+        </div>
+
+        <!-- Cartes de score -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-center">
+            <div id="sumScore50" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">0/50</div>
+            <div class="text-xs text-slate-400 mt-1">Score total</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-center">
+            <div id="sumScore20" class="text-2xl sm:text-3xl font-extrabold text-white">0.0/20</div>
+            <div class="text-xs text-slate-400 mt-1">Note sur 20</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-center">
+            <div id="sumPercent" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0%</div>
+            <div class="text-xs text-slate-400 mt-1">Réussite</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-center">
+            <div id="sumAnswered" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0/50</div>
+            <div class="text-xs text-slate-400 mt-1">Répondues</div>
+          </div>
+        </div>
+
+        <!-- Filtres récapitulatifs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white cursor-pointer">Toutes (50)</button>
+            <button data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Erreurs uniquement</button>
+            <button data-filter="unanswered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Non répondues</button>
+          </div>
+        </div>
+
+        <!-- Liste récapitulative -->
+        <div id="summaryList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale de confirmation de réinitialisation (remplace confirm()) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <h3 class="text-lg font-bold text-white mb-2">↺ Réinitialiser l'examen ?</h3>
+      <p class="text-sm text-slate-300 mb-6">
+        Toutes vos réponses, votre score et votre progression sauvegardée seront définitivement effacés. Voulez-vous recommencer à zéro ?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="btnResetCancel" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold cursor-pointer">
+          Annuler
+        </button>
+        <button id="btnResetConfirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold cursor-pointer">
+          Oui, réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DONNÉES COMPLÈTES DES 50 QUESTIONS (Examen ULiège Forme A 2025-2026)
+    // Index de réponse : 0=Prop1, 1=Prop2, 2=Prop3, 3=Prop4, 4=Tout est vrai, 5=Tout est faux
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "Le couplage d'un récepteur à une protéine G<sub>i/o</sub> :",
+        options: [
+          "détermine l'effet du GABA sur son récepteur GABA<sub>A</sub>",
+          "détermine l'effet de la dopamine sur son récepteur D<sub>2</sub>",
+          "entraîne l'activation de la protéine kinase A",
+          "peut être directement modulé par les benzodiazépines"
+        ],
+        correct: 1,
+        hint: "Pensez à la différence entre récepteurs ionotropes (canaux) et métabotropes (RCPG) couplés à G<sub>i/o</sub> qui inhibent l'AMPc.",
+        justifications: [
+          "Faux — Le récepteur GABA<sub>A</sub> est un canal ionique chlore (ionotrope), non couplé à une protéine G.",
+          "Vrai — Les récepteurs dopaminergiques de la famille D<sub>2</sub> (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>) sont couplés à G<sub>i/o</sub>.",
+          "Faux — G<sub>i/o</sub> inhibe l'adénylate cyclase, ce qui diminue l'AMPc et inhibe la protéine kinase A (PKA).",
+          "Faux — Les benzodiazépines modulent allostériquement le récepteur canal GABA<sub>A</sub>."
+        ]
+      },
+      {
+        id: 2,
+        question: "Lors d'un cycle de protéine G :",
+        options: [
+          "la fixation d'un agoniste entraîne l'association d'alpha et de bêta/gamma",
+          "le GTP remplace le GDP sur la sous-unité gamma",
+          "bêta/gamma reste fixé au récepteur et n'exerce aucune action biologique",
+          "alpha est oxydé par un cytochrome avant de pouvoir exercer son action"
+        ],
+        correct: 5,
+        hint: "Vérifiez attentivement quelle sous-unité lie le GTP et si les sous-unités s'associent ou se dissocient.",
+        justifications: [
+          "Faux — La fixation d'un agoniste entraîne la dissociation entre α-GTP et le dimère βγ.",
+          "Faux — Le GTP remplace le GDP sur la sous-unité α (alpha), pas sur γ.",
+          "Faux — Le dimère βγ peut activer des effecteurs (ex. canaux K<sup>+</sup>, phospholipase C).",
+          "Faux — Aucun cytochrome n'intervient ; il s'agit d'un simple échange GDP/GTP."
+        ]
+      },
+      {
+        id: 3,
+        question: "Les récepteurs suivants sont notamment des autorécepteurs :",
+        options: [
+          "les récepteurs 5-HT<sub>2</sub>",
+          "les récepteurs D<sub>1</sub>",
+          "les récepteurs M<sub>2</sub>",
+          "les récepteurs 5-HT<sub>3</sub>"
+        ],
+        correct: 2,
+        hint: "Les autorécepteurs sont classiquement couplés à G<sub>i/o</sub> et freinent la libération du neurotransmetteur.",
+        justifications: [
+          "Faux — Les récepteurs 5-HT<sub>2</sub> sont postsynaptiques (couplés G<sub>q</sub>) ; ce sont les 5-HT<sub>1A/1B/1D</sub> qui sont des autorécepteurs.",
+          "Faux — D<sub>1</sub> est postsynaptique (G<sub>s</sub>) ; D<sub>2</sub> est l'autorécepteur dopaminergique.",
+          "Vrai — Les récepteurs M<sub>2</sub> présynaptiques inhibent la libération d'acétylcholine.",
+          "Faux — Le récepteur 5-HT<sub>3</sub> est un canal ionique postsynaptique impliqué notamment dans le réflexe du vomissement."
+        ]
+      },
+      {
+        id: 4,
+        question: "L'activation du système parasympathique produit les effets suivants :",
+        options: [
+          "augmentation de la fréquence cardiaque",
+          "glycogénolyse et néoglucogenèse hépatique",
+          "bronchodilatation",
+          "salivation"
+        ],
+        correct: 3,
+        hint: "Le parasympathique correspond au mode « rest and digest » (repos et digestion).",
+        justifications: [
+          "Faux — C'est un effet sympathique (β<sub>1</sub>) ; le parasympathique (M<sub>2</sub>) provoque une bradycardie.",
+          "Faux — Effet sympathique (mobilisation énergétique).",
+          "Faux — Effet sympathique (β<sub>2</sub>) ; le parasympathique (M<sub>3</sub>) provoque une bronchoconstriction.",
+          "Vrai — Stimulation des sécrétions exocrines (dont salivation) via les récepteurs M<sub>3</sub>."
+        ]
+      },
+      {
+        id: 5,
+        question: "Un médicament ayant des propriétés d'agoniste α<sub>1</sub> adrénergique peut :",
+        options: [
+          "relaxer l'utérus",
+          "contracter les bronches",
+          "produire de la salivation",
+          "produire de la constipation"
+        ],
+        correct: 3,
+        hint: "α<sub>1</sub> est couplé à G<sub>q</sub> (contraction des muscles lisses vasculaires et des sphincters).",
+        justifications: [
+          "Faux — La relaxation utérine est médiée par les récepteurs β<sub>2</sub> ; α<sub>1</sub> contracte les muscles lisses.",
+          "Faux — Le tonus bronchique est surtout régulé par β<sub>2</sub> (dilatation) et M<sub>3</sub> (constriction).",
+          "Faux — α<sub>1</sub> diminue les sécrétions salivaires fluides ou provoque une salive épaisse / sécheresse buccale.",
+          "Vrai — α<sub>1</sub> contracte les sphincters digestifs et réduit la motilité intestinale."
+        ]
+      },
+      {
+        id: 6,
+        question: "Les composés A et B (antagonistes compétitifs) ont les affinités (pK<sub>i</sub>) suivantes : <strong>A</strong> (H<sub>1</sub>: 9 ; M<sub>3</sub>: 8,5 ; D<sub>2</sub>: 5 ; α<sub>1</sub>: 6) et <strong>B</strong> (H<sub>1</sub>: 8 ; M<sub>3</sub>: 6 ; D<sub>2</sub>: 7 ; α<sub>1</sub>: 7). On peut déduire que :",
+        options: [
+          "B risque plus que A de donner de la sécheresse de bouche",
+          "B risque plus que A de donner de l'hypotension orthostatique",
+          "A risque plus que B de donner des effets extrapyramidaux",
+          "A risque plus que B d'engendrer de la bronchoconstriction"
+        ],
+        correct: 1,
+        hint: "Plus le pK<sub>i</sub> est élevé, plus l'affinité pour le récepteur est forte. Associez chaque effet indésirable à son récepteur (M<sub>3</sub>, α<sub>1</sub>, D<sub>2</sub>).",
+        justifications: [
+          "Faux — La sécheresse buccale vient de l'antagonisme M<sub>3</sub> ; A a un pK<sub>i</sub> M<sub>3</sub> = 8,5 bien plus élevé que B (6).",
+          "Vrai — L'hypotension orthostatique vient de l'antagonisme α<sub>1</sub> ; B (pK<sub>i</sub> = 7) est plus affin que A (6).",
+          "Faux — Les effets extrapyramidaux viennent de l'antagonisme D<sub>2</sub> ; B (pK<sub>i</sub> = 7) est plus affin que A (5).",
+          "Faux — Bloquer les récepteurs M<sub>3</sub> entraîne une bronchodilatation, et non une bronchoconstriction."
+        ]
+      },
+      {
+        id: 7,
+        question: "L'équation de Hill-Langmuir :",
+        options: [
+          "définit le pourcentage d'occupation de récepteurs par un ligand en fonction de sa concentration",
+          "permet d'obtenir le K<sub>i</sub> d'un ligand à partir de son IC<sub>50</sub>",
+          "permet de quantifier la puissance d'un agoniste partiel",
+          "permet de quantifier la densité de récepteurs d'épargne"
+        ],
+        correct: 0,
+        hint: "Ne confondez pas Hill-Langmuir (occupation) et Cheng-Prusoff (conversion IC<sub>50</sub> → K<sub>i</sub>).",
+        justifications: [
+          "Vrai — θ = [L] / ([L] + K<sub>D</sub>) décrit l'occupation à l'équilibre.",
+          "Faux — C'est l'équation de Cheng-Prusoff qui convertit IC<sub>50</sub> en K<sub>i</sub>.",
+          "Faux — Elle décrit le binding/occupation à l'équilibre, pas la puissance d'un agoniste partiel.",
+          "Faux — Quantifier les récepteurs d'épargne nécessite de comparer binding et bioassay."
+        ]
+      },
+      {
+        id: 8,
+        question: "Dans une expérience de binding de compétition :",
+        options: [
+          "les données doivent être transformées par la méthode de Scatchard pour être interprétables",
+          "il est impossible de mesurer l'affinité d'un antagoniste compétitif",
+          "l'IC<sub>50</sub> du compétiteur constitue une mesure absolue de l'affinité de celui-ci",
+          "l'IC<sub>50</sub> du compétiteur est plus grande lorsque la concentration du ligand marqué est plus grande"
+        ],
+        correct: 3,
+        hint: "Si vous ajoutez plus de radioligand, faut-il plus ou moins de compétiteur pour en déplacer la moitié ?",
+        justifications: [
+          "Faux — Scatchard concerne le binding de saturation et n'est plus indispensable avec la régression non linéaire.",
+          "Faux — C'est précisément l'intérêt de la compétition (via Cheng-Prusoff).",
+          "Faux — L'IC<sub>50</sub> dépend des conditions expérimentales (concentration du radioligand) ; c'est le K<sub>i</sub> qui est absolu.",
+          "Vrai — D'après Cheng-Prusoff, IC<sub>50</sub> = K<sub>i</sub> × (1 + [L*]/K<sub>D</sub>*)."
+        ]
+      },
+      {
+        id: 9,
+        question: "L'équation de Schild :",
+        options: [
+          "a la forme suivante : r - 1 = [B] / K<sub>B</sub>",
+          "permet d'obtenir le K<sub>i</sub> d'un ligand à partir de son IC<sub>50</sub>",
+          "permet de quantifier la puissance d'un agoniste partiel",
+          "permet de quantifier l'activité intrinsèque d'un ligand"
+        ],
+        correct: 0,
+        hint: "Schild relie le rapport des doses équiactives (dose-ratio r) à la concentration d'antagoniste [B].",
+        justifications: [
+          "Vrai — r - 1 = [B] / K<sub>B</sub>, où r est le dose-ratio et [B] la concentration d'antagoniste compétitif.",
+          "Faux — C'est l'équation de Cheng-Prusoff.",
+          "Faux — Elle s'applique à un antagoniste compétitif.",
+          "Faux — Elle mesure l'affinité (K<sub>B</sub> / pA<sub>2</sub>) d'un antagoniste compétitif."
+        ]
+      },
+      {
+        id: 10,
+        question: "Deux molécules A et B sont des ligands du même récepteur, mais l'affinité de A pour ce récepteur est 100 fois plus élevée que celle de B. Cela peut signifier que :",
+        options: [
+          "le K<sub>D</sub> de B est 100 fois inférieur à celui de A",
+          "le K<sub>i</sub> de B est 100 fois supérieur à celui de A",
+          "le k<sub>+1</sub> de B est 100 fois supérieur à celui de A",
+          "le k<sub>-1</sub> de B est 100 fois inférieur à celui de A"
+        ],
+        correct: 1,
+        hint: "K<sub>D</sub> = k<sub>-1</sub> / k<sub>+1</sub>. Une grande affinité correspond à un petit K<sub>D</sub> et un petit K<sub>i</sub>.",
+        justifications: [
+          "Faux — Un K<sub>D</sub> faible = forte affinité ; le K<sub>D</sub> de B est donc 100 fois SUPÉRIEUR à celui de A.",
+          "Vrai — Une affinité 100 fois plus faible correspond à un K<sub>i</sub> 100 fois plus grand.",
+          "Faux — Un k<sub>+1</sub> élevé augmente l'affinité (association plus rapide).",
+          "Faux — Un k<sub>-1</sub> faible diminue la dissociation et augmente l'affinité."
+        ]
+      },
+      {
+        id: 11,
+        question: "Dans le cas d'un récepteur couplé aux protéines G, par rapport à un agoniste plein, un agoniste partiel :",
+        options: [
+          "stabilise moins bien la forme active du récepteur",
+          "a une sélectivité plus grande pour le récepteur",
+          "a une affinité plus faible pour le récepteur",
+          "active uniquement une fraction des récepteurs, laissant une autre fraction inactive"
+        ],
+        correct: 0,
+        hint: "Distinguez affinité (fixation) et activité intrinsèque (stabilisation de la conformation active R*).",
+        justifications: [
+          "Vrai — Il stabilise moins efficacement la conformation active R*, d'où une activité intrinsèque 0 &lt; α &lt; 1.",
+          "Faux — Il n'existe pas de lien général entre sélectivité et efficacité intrinsèque.",
+          "Faux — Un agoniste partiel peut posséder une très forte affinité.",
+          "Faux — Il déplace l'équilibre conformationnel moins fortement vers R* sur l'ensemble des récepteurs."
+        ]
+      },
+      {
+        id: 12,
+        question: "Lorsque l'on co-administre un agoniste partiel et un agoniste plein :",
+        options: [
+          "en-deçà de son activité intrinsèque, l'agoniste partiel diminue l'effet de l'agoniste plein",
+          "au-delà de son activité intrinsèque, l'agoniste partiel diminue l'effet de l'agoniste plein",
+          "l'agoniste partiel se comporte comme un agoniste plein au-delà de son activité intrinsèque",
+          "l'agoniste partiel exerce le même effet qu'un antagoniste compétitif"
+        ],
+        correct: 1,
+        hint: "Que se passe-t-il quand l'agoniste partiel remplace un agoniste plein qui générait déjà un effet supérieur au plafond de l'agoniste partiel ?",
+        justifications: [
+          "Faux — En-deçà de son activité intrinsèque, il augmente l'effet global.",
+          "Vrai — Au-delà de son plafond propre, il entre en compétition et diminue l'effet maximal de l'agoniste plein.",
+          "Faux — Un agoniste partiel ne se comporte jamais comme un agoniste plein.",
+          "Faux — Contrairement à un antagoniste neutre, il conserve une activité intrinsèque non nulle."
+        ]
+      },
+      {
+        id: 13,
+        question: "Lorsqu'un patient est physiquement dépendant de l'éthanol :",
+        options: [
+          "ses récepteurs opiacés µ sont hypersensibles",
+          "il risque de présenter un syndrome de sevrage s'il ne consomme pas d'éthanol pendant 24 heures",
+          "ses récepteurs GABA sont hypersensibles",
+          "l'expression génique de ses récepteurs NMDA est réduite"
+        ],
+        correct: 1,
+        hint: "L'éthanol est un dépresseur (stimule GABA, inhibe NMDA) ; le cerveau compense dans le sens opposé.",
+        justifications: [
+          "Faux — L'éthanol agit principalement sur les systèmes GABA<sub>A</sub> et NMDA.",
+          "Vrai — À l'arrêt, la baisse du frein GABA et l'excès d'activité NMDA provoquent une hyperexcitabilité (sevrage).",
+          "Faux — Les récepteurs GABA<sub>A</sub> sont désensibilisés / down-régulés.",
+          "Faux — L'expression des récepteurs NMDA est au contraire augmentée (up-régulée)."
+        ]
+      },
+      {
+        id: 14,
+        question: "Lorsque l'on effectue sur une même lignée cellulaire un binding de saturation et un bioassay avec un agoniste plein :",
+        options: [
+          "on constate que la valeur de son EC<sub>50</sub> est en général plus grande que celle de son K<sub>D</sub>",
+          "le rapport entre les valeurs de son EC<sub>50</sub> et de son K<sub>D</sub> donne directement le % de récepteurs d'épargne",
+          "on peut inférer la valeur de son K<sub>i</sub>",
+          "l'écart entre ses valeurs d'EC<sub>50</sub> et de K<sub>D</sub> sera d'autant plus petit que le pourcentage de récepteurs d'épargne sera petit"
+        ],
+        correct: 3,
+        hint: "Rappelez-vous de l'effet des récepteurs de réserve (récepteurs d'épargne) sur l'EC<sub>50</sub> par rapport au K<sub>D</sub>.",
+        justifications: [
+          "Faux — Grâce aux récepteurs d'épargne, l'EC<sub>50</sub> est généralement plus PETITE que le K<sub>D</sub>.",
+          "Faux — Ce rapport ne donne pas directement le pourcentage exact de récepteurs d'épargne.",
+          "Faux — Le K<sub>i</sub> nécessite une expérience de binding de compétition.",
+          "Vrai — Sans récepteurs d'épargne, les courbes d'occupation et de réponse coïncident (EC<sub>50</sub> ≈ K<sub>D</sub>)."
+        ]
+      },
+      {
+        id: 15,
+        question: "La désensibilisation de récepteurs est indispensable à l'action thérapeutique :",
+        options: [
+          "des dérivés nitrés",
+          "des analogues du LHRH",
+          "des bêta-bloquants",
+          "des sartans"
+        ],
+        correct: 1,
+        hint: "Quel médicament stimule d'abord un récepteur pour finalement épuiser sa réponse ?",
+        justifications: [
+          "Faux — Leur désensibilisation entraîne au contraire une tolérance (échappement thérapeutique).",
+          "Vrai — L'administration continue désensibilise l'hypophyse pour freiner la sécrétion hormonale (ex. cancer de la prostate).",
+          "Faux — Ce sont des antagonistes des récepteurs β.",
+          "Faux — Ce sont des antagonistes des récepteurs AT<sub>1</sub> de l'angiotensine II."
+        ]
+      },
+      {
+        id: 16,
+        question: "Au niveau de RCPG ayant une activité constitutive (40% d'activation en l'absence de ligand) :",
+        options: [
+          "les agonistes pleins n'exercent aucun effet",
+          "on peut distinguer les antagonistes compétitifs des agonistes inverses",
+          "les agonistes partiels ne se fixent pas",
+          "les agonistes partiels ont une activité intrinsèque supérieure à celle des agonistes pleins"
+        ],
+        correct: 1,
+        hint: "Sans activité constitutive, un agoniste inverse et un antagoniste neutre semblent identiques.",
+        justifications: [
+          "Faux — Les agonistes pleins font passer l'activation de 40% vers 100%.",
+          "Vrai — L'antagoniste neutre maintient l'activité à 40%, tandis que l'agoniste inverse la fait baisser sous 40%.",
+          "Faux — Ils se fixent normalement au récepteur.",
+          "Faux — Leur activité intrinsèque est par définition inférieure à celle des agonistes pleins."
+        ]
+      },
+      {
+        id: 17,
+        question: "Dans les expériences de Bean, concernant les effets des dihydropyridines sur les canaux calciques de type L :",
+        options: [
+          "l'IC<sub>50</sub> de la nitrendipine a été plus petit lorsque les canaux étaient fermés au départ",
+          "un potentiel de départ de -80 mV a été utilisé pour qu'une majorité de canaux soient inactivés",
+          "un potentiel de départ de -15 mV a été utilisé pour qu'une majorité de canaux soient fermés",
+          "les résultats démontrent que la nitrendipine est plus fortement active sur les canaux calciques de neurones que dans le muscle lisse vasculaire"
+        ],
+        correct: 5,
+        hint: "À -80 mV le canal est fermé (repos) ; à -15 mV il est inactivé (forte affinité pour les DHP).",
+        justifications: [
+          "Faux — L'IC<sub>50</sub> était plus petit lorsque les canaux étaient INACTIVÉS (-15 mV).",
+          "Faux — À -80 mV, la majorité des canaux sont fermés (au repos).",
+          "Faux — À -15 mV, la majorité des canaux sont inactivés.",
+          "Faux — C'est l'inverse : plus actif sur le muscle lisse vasculaire dont le potentiel de repos est plus dépolarisé."
+        ]
+      },
+      {
+        id: 18,
+        question: "L'administration transdermique :",
+        options: [
+          "est possible uniquement pour des médicaments très peu liposolubles",
+          "s'opère par diffusion contre le gradient de concentration entre un patch et les capillaires",
+          "ne permet pas d'éviter un effet de premier passage hépatique",
+          "est utilisée notamment pour l'administration d'hormones estroprogestatives"
+        ],
+        correct: 3,
+        hint: "Pensez aux patchs contraceptifs ou de nicotine.",
+        justifications: [
+          "Faux — Les molécules doivent être liposolubles pour traverser la barrière cutanée.",
+          "Faux — La diffusion est passive, selon le gradient de concentration.",
+          "Faux — Elle évite justement l'effet de premier passage hépatique.",
+          "Vrai — Patchs contraceptifs et traitements hormonaux de substitution."
+        ]
+      },
+      {
+        id: 19,
+        question: "Un médicament qui est une prodrogue :",
+        options: [
+          "possède un métabolite qui a une activité pharmacologique supérieure à la sienne",
+          "aura un effet plus faible chez les patients déficients au niveau du cytochrome qui l'active",
+          "aura un effet plus faible en présence d'un inhibiteur de ce cytochrome",
+          "aura un effet plus grand en présence d'un inducteur de ce cytochrome"
+        ],
+        correct: 4,
+        hint: "Une prodrogue doit être activée par métabolisation pour exercer son effet maximal.",
+        justifications: [
+          "Vrai — Le principe d'une prodrogue est d'être bioactivée en un métabolite actif.",
+          "Vrai — Moins de cytochrome fonctionnel = moins de métabolite actif produit.",
+          "Vrai — Un inhibiteur ralentit la conversion en métabolite actif.",
+          "Vrai — Un inducteur accélère la formation du métabolite actif."
+        ]
+      },
+      {
+        id: 20,
+        question: "Lors d'une injection intramusculaire (IM) :",
+        options: [
+          "il n'y a par définition pas d'absorption",
+          "la métabolisation est plus lente qu'après administration orale, même si le PM &lt; 1000",
+          "on obtient toujours un effet plus rapide qu'après administration sublinguale",
+          "on évite l'effet de premier passage hépatique"
+        ],
+        correct: 3,
+        hint: "La voie IM passe-t-elle par la veine porte ?",
+        justifications: [
+          "Faux — Seule la voie IV est dépourvue d'étape d'absorption.",
+          "Faux — La métabolisation systémique reste identique.",
+          "Faux — Faux, notamment pour les formulations IM retard.",
+          "Vrai — Le médicament rejoint directement la circulation veineuse systémique sans passer par le système porte."
+        ]
+      },
+      {
+        id: 21,
+        question: "Les médicaments ou classes de médicaments suivants provoquent des interactions au niveau de l'absorption :",
+        options: [
+          "les statines",
+          "la colestyramine",
+          "les tétracyclines",
+          "les quinolones"
+        ],
+        correct: 1,
+        note: "Note ULiège : La colestyramine (résine chélatrice), les tétracyclines et les quinolones (chélation avec Ca<sup>2+</sup>, Mg<sup>2+</sup>, Fe<sup>2+</sup>) provoquent toutes des interactions d'absorption. La réponse de référence retenue ici est la <strong>colestyramine (2)</strong>, l'archétype du chélateur intestinal.",
+        hint: "Pensez aux résines chélatrices qui piègent d'autres médicaments dans la lumière intestinale.",
+        justifications: [
+          "Faux — Les interactions des statines concernent surtout les CYP et transporteurs hépatiques.",
+          "Vrai (Réponse clé) — La colestyramine est une résine chélatrice bloquant l'absorption intestinale d'autres médicaments.",
+          "À noter : les tétracyclines subissent aussi une chélation digestive avec les cations divalents (Ca<sup>2+</sup>, Mg<sup>2+</sup>, Fe<sup>2+</sup>).",
+          "À noter : les quinolones subissent également une chélation avec les cations divalents."
+        ]
+      },
+      {
+        id: 22,
+        question: "La glycoprotéine P (P-gp) :",
+        options: [
+          "augmente l'absorption intestinale de la digoxine",
+          "peut diminuer le passage de la barrière hémato-encéphalique par certains médicaments ciblant le SNC",
+          "fixe certains médicaments dans le plasma",
+          "métabolise ± 30% des médicaments au niveau des hépatocytes"
+        ],
+        correct: 1,
+        hint: "La P-gp est une pompe d'efflux (transport actif sortant).",
+        justifications: [
+          "Faux — C'est une pompe d'efflux qui diminue l'absorption intestinale de la digoxine.",
+          "Vrai — Au niveau de la BHE, elle rejette les substrats vers la circulation sanguine.",
+          "Faux — C'est un transporteur membranaire, pas une protéine plasmatique.",
+          "Faux — Elle transporte des médicaments mais ne les métabolise pas."
+        ]
+      },
+      {
+        id: 23,
+        question: "Les médicaments qui portent un ammonium quaternaire :",
+        options: [
+          "sont fortement résorbés dans la circulation systémique à partir des alvéoles pulmonaires",
+          "ont des biodisponibilités orales très élevées",
+          "ont des volumes de distribution proches de la somme du volume plasmatique et des liquides extracellulaires",
+          "ne peuvent jamais être administrés par inhalation"
+        ],
+        correct: 2,
+        hint: "Un ammonium quaternaire est chargé positivement en permanence : il ne traverse pas les bicouches lipidiques.",
+        justifications: [
+          "Faux — Fortement ionisés/hydrophiles, leur résorption systémique est très faible.",
+          "Faux — Leur biodisponibilité orale est très faible.",
+          "Vrai — Ils ne traversent pas les membranes cellulaires et restent dans le secteur extracellulaire.",
+          "Faux — Ils sont justement inhalés pour un effet local (ex. ipratropium, tiotropium)."
+        ]
+      },
+      {
+        id: 24,
+        question: "Les médicaments suivants sont fortement (&gt; 99%) liés aux protéines plasmatiques :",
+        options: [
+          "les pénicillines",
+          "la rifampicine",
+          "les IECA",
+          "les AINS"
+        ],
+        correct: 3,
+        hint: "Les AINS déplacent facilement d'autres médicaments fixés à l'albumine.",
+        justifications: [
+          "Faux — Liaison protéique généralement modérée.",
+          "Faux — Liaison d'environ 80–90%.",
+          "Faux — Liaison variable mais généralement &lt; 99%.",
+          "Vrai — Classiquement &gt; 99% liés à l'albumine (ex. ibuprofène, diclofénac)."
+        ]
+      },
+      {
+        id: 25,
+        question: "Si un médicament a un volume de distribution de 5 litres, cela signifie :",
+        options: [
+          "qu'il agit dans le compartiment plasmatique",
+          "qu'il est très lipophile",
+          "que son absorption est incomplète",
+          "qu'à tout moment, la grande majorité des molécules du principe actif se trouvent en dehors du compartiment plasmatique"
+        ],
+        correct: 5,
+        hint: "Le volume plasmatique adulte est d'environ 3 litres.",
+        justifications: [
+          "Faux — Le V<sub>d</sub> ne prédit pas directement le site d'action.",
+          "Faux — Une molécule très lipophile aurait un grand V<sub>d</sub> (&gt;&gt; 5 L).",
+          "Faux — Le V<sub>d</sub> est indépendant de la fraction absorbée.",
+          "Faux — Avec un V<sub>d</sub> de 5 L (proche des 3 L plasmatiques), la majorité des molécules reste dans le plasma."
+        ]
+      },
+      {
+        id: 26,
+        question: "En ce qui concerne l'élimination rénale :",
+        options: [
+          "la diffusion passive, qui s'oppose à l'excrétion, est très marquée pour les médicaments ionisés",
+          "la quantité de sang filtré au niveau glomérulaire est plus petite que la quantité de sang qui passe dans les capillaires péritubulaires",
+          "la filtration glomérulaire est beaucoup plus performante que la sécrétion tubulaire pour les médicaments fortement fixés aux protéines plasmatiques",
+          "la filtration glomérulaire s'effectue par des transporteurs tels que l'OCT1"
+        ],
+        correct: 1,
+        hint: "La fraction de filtration rénale est d'environ 20%.",
+        justifications: [
+          "Faux — Elle concerne les molécules lipophiles non ionisées.",
+          "Vrai — Environ 20% du plasma est filtré au glomérule, tandis que ~80% passe dans les capillaires péritubulaires.",
+          "Faux — C'est l'inverse : la sécrétion tubulaire active arrache le médicament des protéines.",
+          "Faux — La filtration glomérulaire est un phénomène passif."
+        ]
+      },
+      {
+        id: 27,
+        question: "Dans le domaine de la métabolisation :",
+        options: [
+          "les cytochromes sont impliqués dans la phase 2",
+          "le principal cytochrome intestinal est le cytochrome 2D6",
+          "le cytochrome 1A2 métabolise la warfarine",
+          "le cytochrome 2D6 présente de nombreux polymorphismes"
+        ],
+        correct: 3,
+        hint: "Quel CYP est célèbre pour sa grande variabilité génétique (codéine, tamoxifène, bêta-bloquants) ?",
+        justifications: [
+          "Faux — Les cytochromes assurent les réactions de phase 1 (oxydation).",
+          "Faux — Le principal cytochrome intestinal est le CYP3A4.",
+          "Faux — La S-warfarine est surtout métabolisée par le CYP2C9.",
+          "Vrai — Le CYP2D6 présente un fort polymorphisme génétique (métaboliseurs lents à ultrarapides)."
+        ]
+      },
+      {
+        id: 28,
+        question: "Un composé très lipophile avec une liaison faible aux protéines plasmatiques :",
+        options: [
+          "sera difficilement métabolisé par les cytochromes hépatiques",
+          "aura un grand volume de distribution",
+          "aura une biodisponibilité orale faible",
+          "sera facilement excrété par voie rénale"
+        ],
+        correct: 1,
+        hint: "Lipophile + peu lié au plasma = diffusion tissulaire massive.",
+        justifications: [
+          "Faux — Les molécules lipophiles sont les substrats privilégiés des cytochromes.",
+          "Vrai — Il diffuse facilement et largement dans les tissus et les graisses.",
+          "Faux — Sa lipophilie favorise l'absorption (sauf effet de premier passage massif).",
+          "Faux — Il subit une importante réabsorption tubulaire passive."
+        ]
+      },
+      {
+        id: 29,
+        question: "Les molécules ou classes thérapeutiques suivantes sont des inducteurs de cytochromes :",
+        options: [
+          "le jus de pamplemousse",
+          "les antihistaminiques H<sub>1</sub>",
+          "le paracétamol",
+          "la rifampicine"
+        ],
+        correct: 3,
+        hint: "Un antibiotique antituberculeux célèbre pour diminuer l'efficacité des contraceptifs oraux.",
+        justifications: [
+          "Faux — Le jus de pamplemousse est un inhibiteur du CYP3A4.",
+          "Faux — Pas d'effet inducteur enzymatique classique.",
+          "Faux — Le paracétamol n'est pas un inducteur des CYP.",
+          "Vrai — La rifampicine est un puissant inducteur enzymatique (notamment CYP3A4)."
+        ]
+      },
+      {
+        id: 30,
+        question: "Les molécules ou classes thérapeutiques suivantes sont des bloqueurs (inhibiteurs) de cytochromes :",
+        options: [
+          "l'érythromycine",
+          "la warfarine",
+          "le phénobarbital",
+          "les IECA"
+        ],
+        correct: 0,
+        hint: "Les macrolides (sauf azithromycine) sont des inhibiteurs classiques.",
+        justifications: [
+          "Vrai — L'érythromycine est un macrolide inhibiteur du CYP3A4.",
+          "Faux — La warfarine est un substrat.",
+          "Faux — Le phénobarbital est un inducteur enzymatique.",
+          "Faux — Les IECA ne sont pas des bloqueurs de cytochromes."
+        ]
+      },
+      {
+        id: 31,
+        question: "Une forte dose d'AINS ne doit absolument pas être prescrite à un patient recevant un traitement chronique par :",
+        options: [
+          "l'amoxicilline",
+          "une sulfonylurée",
+          "l'itraconazole",
+          "un β<sub>2</sub> mimétique par inhalation"
+        ],
+        correct: 1,
+        hint: "Pensez à l'interaction protéique et rénale entre AINS et antidiabétiques oraux (sulfonylurées).",
+        justifications: [
+          "Faux — Pas de contre-indication absolue majeure.",
+          "Vrai — Risque d'hypoglycémie grave (déplacement de la liaison protéique et diminution de l'élimination rénale).",
+          "Faux — Pas d'interaction majeure de ce type.",
+          "Faux — Pas d'interaction directe avec un β<sub>2</sub>-mimétique inhalé."
+        ]
+      },
+      {
+        id: 32,
+        question: "Dans le cadre d'un médicament à cinétique linéaire, le temps de demi-vie (t<sub>1/2</sub>) :",
+        options: [
+          "est directement proportionnel à la clairance systémique de ce médicament",
+          "dépend de la concentration plasmatique maximale atteinte après administration en bolus IV",
+          "conditionne le temps nécessaire pour atteindre la concentration de steady-state en IV continue",
+          "est d'autant plus élevé que le médicament est rapidement éliminé par l'organisme"
+        ],
+        correct: 2,
+        hint: "Combien de demi-vies faut-il pour atteindre l'état d'équilibre (steady-state) ?",
+        justifications: [
+          "Faux — Il est inversement proportionnel à la clairance : t<sub>1/2</sub> = 0,693 × V<sub>d</sub> / Cl.",
+          "Faux — En cinétique linéaire, t<sub>1/2</sub> est indépendant de la dose et de la concentration.",
+          "Vrai — Il faut environ 5 demi-vies pour atteindre le steady-state.",
+          "Faux — Plus le médicament est vite éliminé, plus t<sub>1/2</sub> est court."
+        ]
+      },
+      {
+        id: 33,
+        question: "En cas de cinétique non-linéaire :",
+        options: [
+          "on élimine une proportion constante de médicament par unité de temps, quelle que soit sa concentration plasmatique",
+          "la clairance systémique est constante",
+          "le temps de demi-vie varie en fonction de la dose administrée",
+          "la relation entre C<sub>p</sub> et dose administrée est linéaire"
+        ],
+        correct: 2,
+        hint: "Lorsque les enzymes sont saturées, la demi-vie s'allonge si on augmente la dose.",
+        justifications: [
+          "Faux — Cela définit la cinétique linéaire ; en non-linéaire (saturation), on élimine une quantité constante.",
+          "Faux — La clairance diminue lorsque la concentration augmente.",
+          "Vrai — Le temps de demi-vie augmente avec la dose administrée.",
+          "Faux — La relation est non linéaire (augmentation disproportionnée de C<sub>p</sub>)."
+        ]
+      },
+      {
+        id: 34,
+        question: "La clairance d'un médicament :",
+        options: [
+          "s'exprime en mg/unité de temps",
+          "est un déterminant de sa constante d'élimination",
+          "représente la quantité de médicament qui se distribue dans le compartiment tissulaire",
+          "est directement proportionnelle à son temps de demi-vie"
+        ],
+        correct: 1,
+        hint: "k<sub>e</sub> = Cl / V<sub>d</sub>.",
+        justifications: [
+          "Faux — Elle s'exprime en volume par unité de temps (ex. L/h ou mL/min).",
+          "Vrai — La constante d'élimination vaut k<sub>e</sub> = Cl / V<sub>d</sub>.",
+          "Faux — Elle représente le volume de plasma épuré par unité de temps.",
+          "Faux — Elle est inversement proportionnelle au temps de demi-vie."
+        ]
+      },
+      {
+        id: 35,
+        question: "Lors de l'administration IV continue d'un médicament à cinétique linéaire :",
+        options: [
+          "plus de 90% de sa concentration de steady-state est atteint après 1 temps de demi-vie",
+          "la concentration de steady-state est proportionnelle à sa vitesse de perfusion",
+          "la concentration de steady-state est proportionnelle à sa clairance",
+          "la concentration de steady-state est proportionnelle à son volume de distribution"
+        ],
+        correct: 1,
+        hint: "Formule de l'état d'équilibre en perfusion continue : C<sub>ss</sub> = Vitesse de perfusion / Clairance.",
+        justifications: [
+          "Faux — 50% après 1 t<sub>1/2</sub> ; environ 94% après 4 t<sub>1/2</sub>.",
+          "Vrai — C<sub>ss</sub> = R / Cl : proportionnelle à la vitesse de perfusion R.",
+          "Faux — Inversement proportionnelle à la clairance.",
+          "Faux — Indépendante du volume de distribution."
+        ]
+      },
+      {
+        id: 36,
+        question: "Si, après son administration IV en bolus, la concentration d'un médicament décroît de manière bi-exponentielle :",
+        options: [
+          "il a une pharmacocinétique qui obéit à un modèle à deux compartiments",
+          "on peut déterminer pour lui deux temps de demi-vie",
+          "la décroissance initiale rapide de sa concentration est due principalement au phénomène de distribution",
+          "son volume de distribution se modifie au cours du temps"
+        ],
+        correct: 4,
+        hint: "Une courbe bi-exponentielle (deux pentes sur échelle semi-log) caractérise un modèle bicompartimental.",
+        justifications: [
+          "Vrai — Caractéristique d'un modèle à deux compartiments (central et périphérique).",
+          "Vrai — Une demi-vie α (distribution) et une demi-vie β (élimination).",
+          "Vrai — La phase initiale rapide correspond majoritairement à la distribution tissulaire.",
+          "Vrai — On passe d'un volume central initial V<sub>c</sub> à un volume à l'équilibre V<sub>dss</sub> plus grand."
+        ]
+      },
+      {
+        id: 37,
+        question: "Lorsque l'on considère le steady-state en cas de prise orale répétée d'un médicament à cinétique linéaire :",
+        options: [
+          "sa concentration plasmatique moyenne dépend de son volume de distribution",
+          "sa concentration plasmatique moyenne est inversement proportionnelle à F",
+          "sa concentration plasmatique moyenne est inversement proportionnelle à sa clairance systémique",
+          "sa concentration plasmatique moyenne doublera si l'intervalle entre les doses est doublé"
+        ],
+        correct: 2,
+        hint: "Appliquez la formule C<sub>ss,moy</sub> = (F × Dose) / (Cl × τ).",
+        justifications: [
+          "Faux — Le volume de distribution n'intervient pas dans C<sub>ss,moy</sub>.",
+          "Faux — Elle est directement proportionnelle à la biodisponibilité F.",
+          "Vrai — C<sub>ss,moy</sub> = (F × Dose) / (Cl × τ).",
+          "Faux — Si τ double, C<sub>ss,moy</sub> est divisée par 2."
+        ]
+      },
+      {
+        id: 38,
+        question: "Au niveau de l'élimination rénale :",
+        options: [
+          "la filtration glomérulaire est plus efficace que la sécrétion tubulaire pour les médicaments fortement fixés aux protéines plasmatiques",
+          "la diffusion passive des médicaments lipophiles à travers l'épithélium tubulaire s'oppose à leur élimination à ce niveau",
+          "90% du plasma subit la filtration glomérulaire",
+          "la sécrétion tubulaire produit un transport de deux molécules d'eau par molécule de médicament transportée"
+        ],
+        correct: 1,
+        hint: "Les molécules lipophiles retraversent passivement la paroi tubulaire vers le sang.",
+        justifications: [
+          "Faux — C'est l'inverse : la sécrétion tubulaire active est plus performante.",
+          "Vrai — La réabsorption tubulaire passive ramène les molécules lipophiles dans le sang.",
+          "Faux — Seulement ~20% du plasma subit la filtration glomérulaire.",
+          "Faux — Proposition fantaisiste."
+        ]
+      },
+      {
+        id: 39,
+        question: "La dose de charge :",
+        options: [
+          "est utilisée pour obtenir une concentration de steady-state plus élevée",
+          "est réservée aux médicaments à cinétique non-linéaire",
+          "permet d'arriver plus rapidement à la concentration de steady-state",
+          "est surtout utilisée pour les médicaments à temps de demi-vie très court"
+        ],
+        correct: 2,
+        hint: "Utile quand 5 demi-vies représenteraient trop de temps d'attente.",
+        justifications: [
+          "Faux — Le steady-state dépend de la dose d'entretien, pas de la dose de charge.",
+          "Faux — Elle s'utilise aussi et surtout en cinétique linéaire.",
+          "Vrai — Elle permet d'atteindre immédiatement la concentration cible.",
+          "Faux — Elle est utile pour les médicaments à demi-vie LONGUE."
+        ]
+      },
+      {
+        id: 40,
+        question: "Les fluctuations de concentrations plasmatiques autour de la concentration plasmatique moyenne :",
+        options: [
+          "sont inexistantes dans la perfusion intraveineuse",
+          "sont plus petites avant l'arrivée au steady-state que lors du steady-state",
+          "peuvent être réduites en accélérant l'absorption dans l'administration orale répétée",
+          "sont plus petites, lorsqu'on compare deux médicaments pris PO, en cas de plus petit temps de demi-vie, à intervalle identique"
+        ],
+        correct: 0,
+        hint: "En perfusion continue à l'équilibre, l'entrée égale la sortie en permanence.",
+        justifications: [
+          "Vrai — Une fois le steady-state atteint en perfusion continue, la concentration est constante.",
+          "Faux — Non, la courbe monte progressivement vers l'équilibre.",
+          "Faux — Accélérer l'absorption accentue les pics et donc les fluctuations (il faut la ralentir).",
+          "Faux — Plus la demi-vie est courte, plus les fluctuations sont grandes."
+        ]
+      },
+      {
+        id: 41,
+        question: "Les études cliniques de phase 3 :",
+        options: [
+          "n'ont pas besoin d'être validées par un comité d'éthique",
+          "ont pour but de tester l'efficacité thérapeutique du candidat médicament par rapport au meilleur traitement disponible, sur de grands groupes de patients",
+          "sont effectuées après la commercialisation, durant la période dite de pharmacovigilance",
+          "sont requises également pour les futurs médicaments génériques"
+        ],
+        correct: 1,
+        hint: "La phase 3 est l'étape pivot avant la demande d'AMM.",
+        justifications: [
+          "Faux — L'avis d'un comité d'éthique est strictement obligatoire.",
+          "Vrai — Essais comparatifs randomisés à grande échelle avant l'AMM.",
+          "Faux — C'est la phase 4 (post-commercialisation).",
+          "Faux — Les génériques nécessitent une étude de bioéquivalence."
+        ]
+      },
+      {
+        id: 42,
+        question: "Dans le domaine des effets indésirables :",
+        options: [
+          "les effets toxiques ne peuvent pas être évités car ils se produisent aux concentrations thérapeutiques",
+          "le syndrome de Lyell est une atteinte hématologique",
+          "un surdosage de paracétamol peut induire une nécrose des hépatocytes",
+          "on parle de réaction idiosyncrasique pour un effet indésirable fréquent (plus de 10% des patients)"
+        ],
+        correct: 2,
+        hint: "Pensez à la toxicité hépatique aiguë d'un antalgique courant.",
+        justifications: [
+          "Faux — Ils sont liés au surdosage et sont en principe évitables.",
+          "Faux — C'est une nécrolyse épidermique toxique (atteinte cutanée/muqueuse grave).",
+          "Vrai — Via l'accumulation du métabolite toxique NAPQI.",
+          "Faux — Une réaction idiosyncrasique est rare et imprévisible."
+        ]
+      },
+      {
+        id: 43,
+        question: "Les classes thérapeutiques/médicaments suivants ont un petit index thérapeutique :",
+        options: [
+          "les AINS",
+          "la théophylline",
+          "les SSRI",
+          "les héparines fractionnées"
+        ],
+        correct: 1,
+        hint: "Bronchodilatateur nécessitant souvent un suivi thérapeutique pharmacologique.",
+        justifications: [
+          "Faux — Marge thérapeutique relativement large.",
+          "Vrai — La théophylline a un index thérapeutique étroit (suivi des concentrations).",
+          "Faux — Les SSRI ont une marge de sécurité large.",
+          "Faux — Les HBPM sont plus sûres que l'héparine non fractionnée."
+        ]
+      },
+      {
+        id: 44,
+        question: "Quelle altération physiopathologique est impliquée dans le développement du diabète de type 2 ?",
+        options: [
+          "Une destruction auto-immune rapide et complète des cellules β pancréatiques",
+          "Une augmentation de la sensibilité à l'insuline dans les tissus périphériques",
+          "Une absence congénitale de production d'insuline par le pancréas",
+          "Une hypersécrétion d'insuline entraînant une hypoglycémie chronique"
+        ],
+        correct: 5,
+        hint: "Le DT2 se caractérise par une insulinorésistance périphérique suivie d'un épuisement progressif des cellules β.",
+        justifications: [
+          "Faux — Correspond au diabète de type 1.",
+          "Faux — Il s'agit d'une DIMINUTION de la sensibilité (insulinorésistance).",
+          "Faux — Non congénitale.",
+          "Faux — L'hypersécrétion est compensatrice puis s'épuise, menant à l'hyperglycémie."
+        ]
+      },
+      {
+        id: 45,
+        question: "Quel effet est directement induit par la liaison de l'orforglipron sur le récepteur GLP-1R sur les cellules β pancréatiques ?",
+        options: [
+          "Recrutement de la β-arrestine et internalisation du récepteur",
+          "Ouverture de canaux potassiques entraînant une hyperpolarisation cellulaire",
+          "Inhibition de l'adénylate cyclase entraînant une diminution de la sécrétion d'insuline",
+          "Activation d'une protéine G<sub>s</sub> augmentant la production d'AMPc et l'activité de la PKA"
+        ],
+        correct: 3,
+        hint: "Le GLP-1R est couplé à une protéine G<sub>s</sub>.",
+        justifications: [
+          "Faux — L'orforglipron est conçu pour limiter le recrutement de β-arrestine.",
+          "Faux — L'insulinosécrétion passe par la fermeture des canaux K<sup>+</sup>-ATP et la dépolarisation.",
+          "Faux — C'est une activation de l'adénylate cyclase.",
+          "Vrai — Le couplage à G<sub>s</sub> augmente l'AMPc et active la PKA, potentialisant la sécrétion d'insuline."
+        ]
+      },
+      {
+        id: 46,
+        question: "Laquelle de ces propositions décrit le mieux le principe fondamental de la relation structure-activité ?",
+        options: [
+          "Deux molécules ayant le même poids moléculaire ont nécessairement la même activité",
+          "L'activité pharmacologique d'un composé dépend uniquement de sa voie d'administration et non de sa structure chimique",
+          "Une modification de la structure chimique d'un médicament peut faire varier son affinité, son activité intrinsèque, ou sa sélectivité pour une cible",
+          "Les énantiomères ont toujours la même activité biologique"
+        ],
+        correct: 2,
+        hint: "Une modification structurale change la complémentarité 3D avec la cible.",
+        justifications: [
+          "Faux — La structure 3D et les groupements fonctionnels comptent, pas seulement la masse molaire.",
+          "Faux — La structure chimique est primordiale.",
+          "Vrai — C'est la définition exacte de la relation structure-activité (RSA).",
+          "Faux — Deux énantiomères peuvent avoir des activités très différentes."
+        ]
+      },
+      {
+        id: 47,
+        question: "D'après les graphes d'activation de l'AMPc (tirzépatide / LY3298176 sur GIPR et GLP-1R), il est vrai que :",
+        options: [
+          "Le tirzépatide est un agoniste, et des récepteurs au GIP, et des récepteurs au GLP-1, ce qui potentialise son effet incrétine",
+          "Le tirzépatide a une moins grande activité sur le GIPR que sur le GLP-1R",
+          "L'EC<sub>50</sub> du tirzépatide sur le GLP-1R est d'environ 100 nM",
+          "Le tirzépatide a un profil d'agoniste partiel, tant sur le GIPR que sur le GLP-1R"
+        ],
+        correct: 0,
+        note: "Rappel (graphique absent) : Le tirzépatide est un « twincretin », double agoniste des récepteurs GIP et GLP-1 (avec une puissance plus marquée sur GIPR que sur GLP-1R).",
+        hint: "Le tirzépatide est un « twincretin » (double agoniste).",
+        justifications: [
+          "Vrai — Double agoniste GIP/GLP-1 potentialisant l'effet incrétine.",
+          "Faux — Il est au contraire plus puissant sur le GIPR.",
+          "Faux — Son EC<sub>50</sub> est bien plus faible (de l'ordre du subnanomolaire / nanomolaire).",
+          "Faux — Il n'a pas ce profil d'agoniste partiel sur les deux récepteurs."
+        ]
+      },
+      {
+        id: 48,
+        question: "D'après le graphe de l'effet de l'orforglipron sur la masse graisseuse chez des rats obèses (<em>Glp1r<sup>S33W</sup></em>), il est vrai que :",
+        options: [
+          "L'orforglipron induit une diminution statistiquement significative de la masse graisseuse, mesurée 10 jours après administration",
+          "Les rats inclus dans l'expérience ont été génétiquement modifiés, pour que leur récepteur GLP-1R présente un tryptophane dans le domaine extracellulaire, et soit sensible à l'orforglipron",
+          "Contrairement à l'orforglipron, le sémaglutide a dû être injecté par voie sous-cutanée",
+          "Les rats inclus dans l'expérience présentent environ 20% de masse graisseuse, sans traitement"
+        ],
+        correct: 1,
+        note: "Rappel (graphique absent) : Dans la notation <em>Glp1r<sup>S33W</sup></em>, la sérine 33 est remplacée par un tryptophane (W), rendant le récepteur sensible à l'orforglipron.",
+        hint: "Regardez la notation scientifique du modèle animal : <em>Glp1r<sup>S33W</sup></em> (W = tryptophane).",
+        justifications: [
+          "Faux — Non vérifié / différent selon le graphe d'origine.",
+          "Vrai — La mutation S33W introduit un tryptophane (W) en position 33 du domaine extracellulaire.",
+          "Faux / hors graphe — Le graphe évalue surtout la masse graisseuse.",
+          "Faux / hors valeur exacte du graphe."
+        ]
+      },
+      {
+        id: 49,
+        question: "Le médicament X a été administré en bolus IV à un patient de 50 kg à une dose de 30 mg/kg, et la concentration plasmatique mesurée après injection est de 15 mg/L. Il est vrai que :",
+        options: [
+          "Le volume de distribution de X est égal à 0,3 L/kg",
+          "X n'est pas stocké dans les tissus réservoirs",
+          "X se lie très fortement à l'albumine plasmatique",
+          "La clairance de X est forcément plus élevée chez ce patient que chez un patient de 100 kg"
+        ],
+        correct: 5,
+        hint: "Calculez V<sub>d</sub> = Dose / C<sub>0</sub> = (30 mg/kg) / (15 mg/L).",
+        justifications: [
+          "Faux — V<sub>d</sub> = 30 / 15 = 2 L/kg (soit 100 L au total), pas 0,3 L/kg.",
+          "Faux — Un V<sub>d</sub> de 100 L indique une forte distribution tissulaire.",
+          "Faux — Une forte liaison à l'albumine retient le médicament dans le plasma (petit V<sub>d</sub>).",
+          "Faux — Elle est généralement plus faible ou équivalente."
+        ]
+      },
+      {
+        id: 50,
+        question: "Un médicament est administré en IV continue, à la vitesse de 80 mg/h, et est éliminé de l'organisme avec une Cl<sub>s</sub> de 20 mL/h. Donc, ce médicament :",
+        options: [
+          "Atteint une concentration d'environ 4 mg/mL après un temps équivalent à 4 demi-vies",
+          "Atteint une concentration de 2 mg/mL au steady-state",
+          "Sera éliminé moins rapidement par l'organisme s'il est administré en bolus IV",
+          "Ne peut pas être administré en même temps qu'un médicament inducteur de CYP3A4 intestinal"
+        ],
+        correct: 0,
+        hint: "C<sub>ss</sub> = Vitesse de perfusion / Clairance.",
+        justifications: [
+          "Vrai — C<sub>ss</sub> = 80 mg/h / 20 mL/h = 4 mg/mL ; à 4 t<sub>1/2</sub>, ~94% de l'équilibre est atteint.",
+          "Faux — La concentration au steady-state est de 4 mg/mL.",
+          "Faux — En cinétique linéaire, la clairance ne dépend pas du mode d'administration.",
+          "Faux — La voie IV court-circuite l'absorption intestinale."
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "uliege_pharma_2025_2026_state_v1";
+
+    // État global
+    let state = {
+      currentIndex: 0,
+      answers: {}, // { questionId: { selected: number, validated: boolean, isCorrect: boolean } }
+      showHint: {},
+      view: "quiz", // "quiz" | "summary"
+      summaryFilter: "all"
+    };
+
+    // Chargement depuis localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Impossible de charger localStorage :", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Impossible de sauvegarder localStorage :", e);
+      }
+    }
+
+    // Utilitaires de calcul
+    function getStats() {
+      let correct = 0, wrong = 0, answered = 0;
+      QUESTIONS.forEach(q => {
+        const a = state.answers[q.id];
+        if (a && a.validated) {
+          answered++;
+          if (a.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+      return {
+        correct,
+        wrong,
+        answered,
+        remaining: QUESTIONS.length - answered,
+        percent: Math.round((correct / QUESTIONS.length) * 100),
+        score20: ((correct / QUESTIONS.length) * 20).toFixed(1)
+      };
+    }
+
+    function optionLabel(idx) {
+      if (idx === 4) return "5. Tout est vrai";
+      if (idx === 5) return "6. Tout est faux";
+      return `${idx + 1}.`;
+    }
+
+    // Rendu de la barre supérieure et de la grille
+    function renderMeta() {
+      const stats = getStats();
+      document.getElementById("headerScore").textContent = stats.correct;
+      document.getElementById("headerAnswered").textContent = stats.answered;
+      document.getElementById("navProgressText").textContent = `${stats.answered}/${QUESTIONS.length}`;
+      document.getElementById("progressBar").style.width = `${(stats.answered / QUESTIONS.length) * 100}%`;
+      document.getElementById("statCorrect").textContent = stats.correct;
+      document.getElementById("statWrong").textContent = stats.wrong;
+      document.getElementById("statRemaining").textContent = stats.remaining;
+
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = q.id;
+        const a = state.answers[q.id];
+        let cls = "h-9 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center ";
+        if (a && a.validated) {
+          cls += a.isCorrect
+            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 "
+            : "bg-rose-500/20 text-rose-300 border border-rose-500/50 hover:bg-rose-500/30 ";
+        } else {
+          cls += "bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-700 ";
+        }
+        if (idx === state.currentIndex && state.view === "quiz") {
+          cls += "ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-900 ";
+        }
+        btn.className = cls;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          state.view = "quiz";
+          saveState();
+          render();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Rendu de la question courante
+    function renderQuiz() {
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+
+      const q = QUESTIONS[state.currentIndex];
+      const ans = state.answers[q.id] || { selected: null, validated: false, isCorrect: false };
+
+      document.getElementById("qBadge").textContent = `Question ${q.id} / ${QUESTIONS.length}`;
+      document.getElementById("qText").innerHTML = q.question;
+
+      // Status badge
+      const statusBadge = document.getElementById("qStatusBadge");
+      if (ans.validated) {
+        statusBadge.classList.remove("hidden");
+        if (ans.isCorrect) {
+          statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          statusBadge.textContent = "✓ Correct (+1)";
+        } else {
+          statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          statusBadge.textContent = "✗ Incorrect (0)";
+        }
+      } else {
+        statusBadge.classList.add("hidden");
+      }
+
+      // Note contextuelle
+      const noteBox = document.getElementById("qNoteBox");
+      if (q.note) {
+        noteBox.innerHTML = q.note;
+        noteBox.classList.remove("hidden");
+      } else {
+        noteBox.classList.add("hidden");
+      }
+
+      // Indice
+      const hintBox = document.getElementById("hintBox");
+      document.getElementById("hintText").innerHTML = q.hint;
+      if (state.showHint[q.id]) {
+        hintBox.classList.remove("hidden");
+      } else {
+        hintBox.classList.add("hidden");
+      }
+
+      // Construction des 6 propositions
+      const allOptions = [
+        ...q.options.map((text, i) => ({ label: `${i + 1}`, text })),
+        { label: "5", text: "<strong>Tout est vrai</strong>" },
+        { label: "6", text: "<strong>Tout est faux</strong>" }
+      ];
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+      allOptions.forEach((opt, idx) => {
+        const isSelected = ans.selected === idx;
+        const isCorrectOpt = q.correct === idx;
+
+        let cardCls = "w-full text-left p-3.5 sm:p-4 rounded-xl border transition flex items-start gap-3 ";
+        if (ans.validated) {
+          if (isCorrectOpt) {
+            cardCls += "bg-emerald-500/15 border-emerald-500/60 text-emerald-100 ";
+          } else if (isSelected && !isCorrectOpt) {
+            cardCls += "bg-rose-500/15 border-rose-500/60 text-rose-100 ";
+          } else {
+            cardCls += "bg-slate-950/40 border-slate-800 text-slate-400 ";
+          }
+          cardCls += "cursor-default ";
+        } else {
+          if (isSelected) {
+            cardCls += "bg-cyan-500/15 border-cyan-400 text-white shadow-md shadow-cyan-500/10 cursor-pointer ";
+          } else {
+            cardCls += "bg-slate-950/50 border-slate-800 hover:border-slate-600 hover:bg-slate-800/60 text-slate-200 cursor-pointer ";
+          }
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = ans.validated;
+        btn.className = cardCls;
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${
+            ans.validated
+              ? isCorrectOpt
+                ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                : isSelected
+                ? "bg-rose-500 text-white border-rose-400"
+                : "bg-slate-800 text-slate-500 border-slate-700"
+              : isSelected
+              ? "bg-cyan-500 text-slate-950 border-cyan-400"
+              : "bg-slate-800 text-slate-300 border-slate-700"
+          }">${opt.label}</span>
+          <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${opt.text}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (ans.validated) return;
+          state.answers[q.id] = { selected: idx, validated: false, isCorrect: false };
+          saveState();
+          renderQuiz();
+        });
+        container.appendChild(btn);
+      });
+
+      // Boutons Précédente / Valider / Suivante
+      document.getElementById("btnPrev").disabled = state.currentIndex === 0;
+      document.getElementById("btnNext").disabled = state.currentIndex === QUESTIONS.length - 1;
+      const btnValidate = document.getElementById("btnValidate");
+      btnValidate.disabled = ans.validated || ans.selected === null;
+      btnValidate.textContent = ans.validated ? "✓ Réponse validée" : "✓ Valider la réponse";
+
+      // Bloc correctif
+      const feedbackBox = document.getElementById("feedbackBox");
+      if (ans.validated) {
+        feedbackBox.classList.remove("hidden");
+        feedbackBox.className = `mt-6 p-5 rounded-2xl border fade-in ${
+          ans.isCorrect
+            ? "bg-emerald-950/30 border-emerald-500/40"
+            : "bg-rose-950/30 border-rose-500/40"
+        }`;
+        document.getElementById("feedbackTitle").innerHTML = ans.isCorrect
+          ? '<span class="text-emerald-400">✓ Bonne réponse ! (+1 point)</span>'
+          : '<span class="text-rose-400">✗ Mauvaise réponse (0 point)</span>';
+
+        const correctText = q.correct === 4
+          ? "5 — Tout est vrai"
+          : q.correct === 5
+          ? "6 — Tout est faux"
+          : `${q.correct + 1}`;
+        document.getElementById("feedbackAnswerTag").innerHTML = `Bonne réponse : <strong class="text-emerald-300">${correctText}</strong>`;
+
+        const list = document.getElementById("justificationsList");
+        list.innerHTML = "";
+        q.justifications.forEach((just, i) => {
+          const isTrueProp = q.correct === 4 || q.correct === i;
+          const row = document.createElement("div");
+          row.className = `p-3 rounded-xl border ${
+            isTrueProp
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-100"
+              : "bg-slate-900/70 border-slate-800 text-slate-300"
+          }`;
+          row.innerHTML = `<span class="font-bold mr-1.5 ${isTrueProp ? 'text-emerald-400' : 'text-slate-400'}">Prop. ${i + 1} :</span>${just}`;
+          list.appendChild(row);
+        });
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+    }
+
+    // Rendu de l'écran de bilan
+    function renderSummary() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("summaryView").classList.remove("hidden");
+
+      const stats = getStats();
+      document.getElementById("sumScore50").textContent = `${stats.correct}/50`;
+      document.getElementById("sumScore20").textContent = `${stats.score20}/20`;
+      document.getElementById("sumPercent").textContent = `${stats.percent}%`;
+      document.getElementById("sumAnswered").textContent = `${stats.answered}/50`;
+
+      // Filtres visuels
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const active = btn.dataset.filter === state.summaryFilter;
+        btn.className = active
+          ? "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white cursor-pointer"
+          : "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer";
+      });
+
+      const list = document.getElementById("summaryList");
+      list.innerHTML = "";
+
+      const filtered = QUESTIONS.filter(q => {
+        const a = state.answers[q.id];
+        if (state.summaryFilter === "wrong") return a && a.validated && !a.isCorrect;
+        if (state.summaryFilter === "unanswered") return !a || !a.validated;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-950/50 border border-slate-800 rounded-xl text-sm">Aucune question dans cette catégorie.</div>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const a = state.answers[q.id];
+        const status = !a || !a.validated ? "none" : a.isCorrect ? "correct" : "wrong";
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "w-full text-left p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 transition flex items-center justify-between gap-3 cursor-pointer";
+        const badgeHtml =
+          status === "correct"
+            ? `<span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">+1</span>`
+            : status === "wrong"
+            ? `<span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>`
+            : `<span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">—</span>`;
+
+        item.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="shrink-0 w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">Q${q.id}</span>
+            <div class="min-w-0">
+              <div class="text-sm text-slate-200 truncate">${q.question}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                Bonne réponse : <strong class="text-emerald-400">${optionLabel(q.correct).replace(/\.$/, '')}</strong>
+              </div>
+            </div>
+          </div>
+          ${badgeHtml}
+        `;
+        item.addEventListener("click", () => {
+          state.currentIndex = q.id - 1;
+          state.view = "quiz";
+          saveState();
+          render();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function render() {
+      renderMeta();
+      if (state.view === "summary") {
+        renderSummary();
+      } else {
+        renderQuiz();
+      }
+    }
+
+    // =========================================================================
+    // ÉVÉNEMENTS
+    // =========================================================================
+    document.getElementById("btnValidate").addEventListener("click", () => {
+      const q = QUESTIONS[state.currentIndex];
+      const ans = state.answers[q.id];
+      if (!ans || ans.selected === null || ans.validated) return;
+      ans.validated = true;
+      ans.isCorrect = ans.selected === q.correct;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnHint").addEventListener("click", () => {
+      const q = QUESTIONS[state.currentIndex];
+      state.showHint[q.id] = !state.showHint[q.id];
+      saveState();
+      renderQuiz();
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("btnShowSummary").addEventListener("click", () => {
+      state.view = "summary";
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnBackToQuiz").addEventListener("click", () => {
+      state.view = "quiz";
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.summaryFilter = btn.dataset.filter;
+        saveState();
+        renderSummary();
+      });
+    });
+
+    // Modale de réinitialisation
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("btnResetTrigger").addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+    });
+    document.getElementById("btnResetCancel").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+    document.getElementById("btnResetConfirm").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        currentIndex: 0,
+        answers: {},
+        showHint: {},
+        view: "quiz",
+        summaryFilter: "all"
+      };
+      resetModal.classList.add("hidden");
+      render();
+    });
+
+    // Initialisation
+    loadState();
+    render();
+  </script>
+</body>
+</html>
